@@ -1,0 +1,21 @@
+verbindungen:
+  fields:
+    richtung:
+      selector:
+        select:
+          options:
+            - nach_sylt
+            - von_sylt
+          translation_key: richtung
+    datum:
+      selector:
+        date:
+    anbieter:
+      selector:
+        select:
+          multiple: true
+          options:
+            - ss
+            - azs
+            - frs
+          translation_key: anbieter

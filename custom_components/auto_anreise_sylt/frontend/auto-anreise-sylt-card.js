@@ -4,7 +4,7 @@
 // falls GitHub nicht erreichbar ist. Gepflegt von der monatlichen Claude-Aufgabe "Sylt-Autozug Fahrpläne prüfen".
 // Fahrt: [Zeit, Ankunft, Wochentage ('12345' = Mo-Fr, '' = täglich), Ausfalltage ['MM-TT'], nur an ['MM-TT']].
 // Zeit = Verladeschluss (typ autozug) bzw. Abfahrt (typ faehre). Sonderzeiträume stehen vor regulären (erster Treffer gewinnt).
-const ANREISE_VERSION = '2.0.1';
+const ANREISE_VERSION = '3.0.0';
 let ANREISE_STAND = '2026-12-19';
 let ANREISE_DATEN = {
   ss: { name: "Sylt Shuttle", kurz: "Sylt Shuttle", typ: "autozug", zeit: "verladeschluss", hinweis: "Zeiten = Verladeschluss · Abfahrt ca. 10 Min. später", ticket_url: "https://ticket.syltshuttle.de/svt-webshop/search", fahrplan_url: "https://www.syltshuttle.de/syltshuttle-de/fahrplan", route: {"nach_sylt":"Niebüll → Westerland","von_sylt":"Westerland → Niebüll"}, color: "#ec0016", periods: [

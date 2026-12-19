@@ -1,0 +1,57 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Auto-Anreise Sylt",
+        "description": "Fahrpläne für Autozug Niebüll ↔ Westerland und Fähre Rømø ↔ List.",
+        "data": {
+          "anbieter": "Anbieter (leer = alle)",
+          "daten_url": "Datenquelle (fahrplan.json)",
+          "intervall": "Abrufintervall"
+        }
+      }
+    },
+    "error": { "url_ungueltig": "Die Adresse muss mit https:// beginnen." },
+    "abort": { "already_configured": "Auto-Anreise Sylt ist bereits eingerichtet." }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Auto-Anreise Sylt",
+        "data": {
+          "anbieter": "Anbieter (leer = alle)",
+          "daten_url": "Datenquelle (fahrplan.json)",
+          "intervall": "Abrufintervall"
+        }
+      }
+    },
+    "error": { "url_ungueltig": "Die Adresse muss mit https:// beginnen." }
+  },
+  "entity": {
+    "sensor": {
+      "naechste_nach_sylt": { "name": "Nächste Abfahrt nach Sylt" },
+      "naechste_von_sylt": { "name": "Nächste Abfahrt von Sylt" },
+      "naechste_nach_sylt_anbieter": { "name": "Nächste Abfahrt nach Sylt {anbieter}" },
+      "naechste_von_sylt_anbieter": { "name": "Nächste Abfahrt von Sylt {anbieter}" },
+      "datenstand": { "name": "Datenstand" }
+    },
+    "binary_sensor": { "fahrplan_fehlt": { "name": "Fahrplan fehlt" } },
+    "calendar": { "kalender": { "name": "Verbindungen" } }
+  },
+  "exceptions": { "nicht_eingerichtet": { "message": "Auto-Anreise Sylt ist nicht eingerichtet." } },
+  "selector": {
+    "richtung": { "options": { "nach_sylt": "Nach Sylt", "von_sylt": "Von Sylt" } },
+    "anbieter": { "options": { "ss": "Sylt Shuttle", "azs": "Autozug Sylt", "frs": "FRS Syltfähre" } }
+  },
+  "services": {
+    "verbindungen": {
+      "name": "Verbindungen abrufen",
+      "description": "Liefert alle Verbindungen eines Tages als Antwort.",
+      "fields": {
+        "richtung": { "name": "Richtung", "description": "Leer = beide Richtungen." },
+        "datum": { "name": "Datum", "description": "Leer = heute." },
+        "anbieter": { "name": "Anbieter", "description": "Leer = Anbieter aus den Optionen." }
+      }
+    }
+  }
+}

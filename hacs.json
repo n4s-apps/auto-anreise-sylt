@@ -1,5 +1,5 @@
 {
   "name": "Auto-Anreise Sylt",
-  "filename": "auto-anreise-sylt-card.js",
-  "render_readme": true
+  "render_readme": true,
+  "homeassistant": "2025.3.0"
 }

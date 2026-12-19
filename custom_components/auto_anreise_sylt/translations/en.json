@@ -1,0 +1,105 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Auto-Anreise Sylt",
+        "description": "Timetables for the car train Niebüll ↔ Westerland and the ferry Rømø ↔ List.",
+        "data": {
+          "anbieter": "Operators (empty = all)",
+          "daten_url": "Data source (fahrplan.json)",
+          "intervall": "Update interval"
+        }
+      }
+    },
+    "error": {
+      "url_ungueltig": "The address must start with https://."
+    },
+    "abort": {
+      "already_configured": "Auto-Anreise Sylt is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Auto-Anreise Sylt",
+        "data": {
+          "anbieter": "Operators (empty = all)",
+          "daten_url": "Data source (fahrplan.json)",
+          "intervall": "Update interval"
+        }
+      }
+    },
+    "error": {
+      "url_ungueltig": "The address must start with https://."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "naechste_nach_sylt": {
+        "name": "Next departure to Sylt"
+      },
+      "naechste_von_sylt": {
+        "name": "Next departure from Sylt"
+      },
+      "naechste_nach_sylt_anbieter": {
+        "name": "Next departure to Sylt {anbieter}"
+      },
+      "naechste_von_sylt_anbieter": {
+        "name": "Next departure from Sylt {anbieter}"
+      },
+      "datenstand": {
+        "name": "Data date"
+      }
+    },
+    "binary_sensor": {
+      "fahrplan_fehlt": {
+        "name": "Timetable missing"
+      }
+    },
+    "calendar": {
+      "kalender": {
+        "name": "Connections"
+      }
+    }
+  },
+  "exceptions": {
+    "nicht_eingerichtet": {
+      "message": "Auto-Anreise Sylt is not set up."
+    }
+  },
+  "selector": {
+    "richtung": {
+      "options": {
+        "nach_sylt": "To Sylt",
+        "von_sylt": "From Sylt"
+      }
+    },
+    "anbieter": {
+      "options": {
+        "ss": "Sylt Shuttle",
+        "azs": "Autozug Sylt",
+        "frs": "FRS Syltfähre"
+      }
+    }
+  },
+  "services": {
+    "verbindungen": {
+      "name": "Get connections",
+      "description": "Returns all connections of a day as a response.",
+      "fields": {
+        "richtung": {
+          "name": "Direction",
+          "description": "Empty = both directions."
+        },
+        "datum": {
+          "name": "Date",
+          "description": "Empty = today."
+        },
+        "anbieter": {
+          "name": "Operators",
+          "description": "Empty = operators from the options."
+        }
+      }
+    }
+  }
+}

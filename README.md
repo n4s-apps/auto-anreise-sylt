@@ -1,18 +1,13 @@
 # Auto-Anreise Sylt
 
-Lovelace-Karte für Home Assistant mit allen Verbindungen für die **Anreise mit dem Auto nach Sylt** in einer gemeinsamen Ansicht:
+Home-Assistant-Integration mit Lovelace-Karte für die **Anreise mit dem Auto nach Sylt**:
 
 - **Autozug Niebüll ↔ Westerland:** Sylt Shuttle (DB, rot) und Autozug Sylt (RDC, blau)
 - **Fähre Rømø ↔ List:** FRS Syltfähre (türkis)
 
-Die Karte bietet:
-- die nächsten 3 Verbindungen je Richtung mit Restzeit
-- einen Tagesfahrplan für ein wählbares Reisedatum (über einen `input_datetime`-Helfer), scrollbar
-- automatische Wahl der Sommer-, Winter-, Feiertags- und Sonderfahrpläne nach Datum
-- Ticket-Links je Anbieter
-- vollständige Einstellbarkeit im UI-Editor
+Die Integration stellt Sensoren, einen Kalender und eine Aktion für Automationen bereit und bringt die Karte gleich mit.
 
-Die Fahrplandaten liegen in [`fahrplan.json`](fahrplan.json). Die Karte lädt sie live, höchstens alle 6 Stunden, sodass neue Fahrpläne ohne Update der Karte erscheinen. Ist GitHub nicht erreichbar, nutzt die Karte die eingebauten Daten.
+Die Fahrplandaten liegen in [`fahrplan.json`](fahrplan.json). Integration und Karte laden sie live (Standard: alle 6 Stunden), sodass neue Fahrpläne ohne Update erscheinen. Ist GitHub nicht erreichbar, gelten die mitgelieferten Daten.
 
 > Inoffiziell, ohne Gewähr.
 > - **Autozug:** Die Zeiten sind Verladeschluss-Zeiten, die Abfahrt ist etwa 10 Minuten später.
@@ -20,15 +15,71 @@ Die Fahrplandaten liegen in [`fahrplan.json`](fahrplan.json). Die Karte lädt si
 >
 > Verbindlich sind die Fahrpläne der Anbieter: [Sylt Shuttle](https://www.syltshuttle.de/syltshuttle-de/fahrplan) · [Autozug Sylt](https://www.autozug-sylt.de/de/fahrplan/) · [FRS Syltfähre](https://www.frs-syltfaehre.de/fahrplan).
 
-## Installation (HACS)
+## Installation
 
-1. HACS öffnen, dann ⋮ → *Benutzerdefinierte Repositories*.
-2. `https://github.com/n4s-apps/auto-anreise-sylt` mit dem Typ **Dashboard** eintragen.
-3. „Auto-Anreise Sylt“ herunterladen und die Seite neu laden.
+1. Im Marketplace bzw. in HACS `https://github.com/n4s-apps/auto-anreise-sylt` als benutzerdefiniertes Repository vom Typ **Integration** hinzufügen.
+2. „Auto-Anreise Sylt“ herunterladen und Home Assistant neu starten.
+3. Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** „Auto-Anreise Sylt“ einrichten.
 
-Für das Reisedatum einen Datums-Helfer anlegen, z. B. `input_datetime.reisedatum` (nur Datum). Ohne Helfer zeigt die Karte immer heute.
+Die Karte wird von der Integration automatisch geladen. Eine eigene Dashboard-Ressource ist nicht nötig. Wer bisher die reine Karte (Typ Dashboard) installiert hatte, entfernt diese Installation; die Kartenkonfiguration bleibt gleich.
 
-## Beispiele
+## Entitäten
+
+Alle Entitäten gehören zum Gerät „Auto-Anreise Sylt“.
+
+| Entität | Beschreibung |
+|---|---|
+| `sensor.auto_anreise_sylt_nachste_abfahrt_nach_sylt` | Zeitstempel der nächsten Verbindung nach Sylt. Attribute: `anbieter`, `typ`, `zeitart`, `route`, `ankunft`, `fahrplan`, `naechste` (die nächsten 3) |
+| `sensor.auto_anreise_sylt_nachste_abfahrt_von_sylt` | dasselbe für die Richtung von Sylt |
+| `sensor.…_nachste_abfahrt_nach_sylt_<anbieter>` / `…_von_sylt_<anbieter>` | je Anbieter, standardmäßig deaktiviert |
+| `calendar.auto_anreise_sylt_verbindungen` | alle Verbindungen beider Richtungen als Termine; Beginn = Verladeschluss bzw. Abfahrt, Ende = Ankunft |
+| `sensor.auto_anreise_sylt_datenstand` | Diagnose: Stand der Fahrplandaten; Attribute `quelle` (live/ersatz), `letzter_abruf`, `fehler` |
+| `binary_sensor.auto_anreise_sylt_fahrplan_fehlt` | Diagnose (Problem): an, wenn für einen Anbieter in den nächsten 30 Tagen kein Fahrplan hinterlegt ist; Attribut `fehlt_ab` |
+
+Die Entitäts-IDs entstehen aus den Namen in der Sprache von Home Assistant. In Englisch heißen sie z. B. `…_next_departure_to_sylt`.
+
+### Aktion `auto_anreise_sylt.verbindungen`
+
+Liefert die Verbindungen eines Tages als Antwort. Alle Felder sind optional: `richtung` (`nach_sylt`/`von_sylt`, leer = beide), `datum` (leer = heute), `anbieter` (`ss`, `azs`, `frs`).
+
+```yaml
+action: auto_anreise_sylt.verbindungen
+data:
+  richtung: von_sylt
+  datum: "2026-12-31"
+response_variable: fahrplan
+```
+
+### Beispiel-Automation: 45 Minuten vor dem nächsten Autozug
+
+```yaml
+triggers:
+  - trigger: calendar
+    event: start
+    entity_id: calendar.auto_anreise_sylt_verbindungen
+    offset: "-0:45:0"
+conditions:
+  - condition: template
+    value_template: "{{ 'Nach Sylt' in trigger.calendar_event.summary }}"
+actions:
+  - action: notify.notify
+    data:
+      message: "{{ trigger.calendar_event.summary }}"
+```
+
+### Optionen der Integration
+
+| Option | Standard | Beschreibung |
+|---|---|---|
+| Anbieter | alle | Auswahl aus Sylt Shuttle, Autozug Sylt, FRS Syltfähre |
+| Datenquelle | `fahrplan.json` dieses Repos | eigene Adresse (nur https) |
+| Abrufintervall | 6 h | 1–24 Stunden |
+
+## Karte
+
+`custom:auto-anreise-sylt-card` zeigt die nächsten 3 Verbindungen mit Restzeit, die gültigen Fahrpläne und auf Wunsch den Tagesfahrplan (scrollbar) mit Ticket-Links je Anbieter. Für das Reisedatum einen Datums-Helfer anlegen, z. B. `input_datetime.reisedatum` (nur Datum); ohne Helfer zeigt die Karte immer heute.
+
+### Beispiele
 
 ```yaml
 type: custom:auto-anreise-sylt-card
@@ -54,7 +105,7 @@ anbieter: [frs]
 
 Der frühere Kartenname `custom:sylt-autozug-card` und die Richtungen `nw`/`wn` funktionieren weiter: `nw` = `nach_sylt`, `wn` = `von_sylt`.
 
-## Optionen
+### Optionen der Karte
 
 | Option | Standard | Beschreibung |
 |---|---|---|

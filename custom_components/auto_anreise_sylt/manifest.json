@@ -1,0 +1,14 @@
+{
+  "domain": "auto_anreise_sylt",
+  "name": "Auto-Anreise Sylt",
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": ["frontend", "http"],
+  "documentation": "https://github.com/n4s-apps/auto-anreise-sylt",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/n4s-apps/auto-anreise-sylt/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "3.0.0"
+}

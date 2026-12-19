@@ -1,6 +1,7 @@
-// Prüft fahrplan.json (Format Version 2). Aufruf: node scripts/pruefe-fahrplan.js
+// Prüft fahrplan.json (Format Version 2). Aufruf: node scripts/pruefe-fahrplan.js [datei]
 const fs = require('fs');
-const j = JSON.parse(fs.readFileSync(__dirname + '/../fahrplan.json', 'utf8'));
+const datei = process.argv[2] || __dirname + '/../fahrplan.json';
+const j = JSON.parse(fs.readFileSync(datei, 'utf8'));
 const fehler = [];
 const zeit = /^([01]\d|2[0-3]):[0-5]\d$/, tag = /^\d{4}-\d\d-\d\d$/, mt = /^\d\d-\d\d$/;
 if (j.version !== 2) fehler.push('version muss 2 sein');
