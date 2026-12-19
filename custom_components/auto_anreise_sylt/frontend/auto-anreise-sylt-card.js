@@ -4,7 +4,7 @@
 // falls GitHub nicht erreichbar ist. Gepflegt von der monatlichen Claude-Aufgabe "Sylt-Autozug Fahrpläne prüfen".
 // Fahrt: [Zeit, Ankunft, Wochentage ('12345' = Mo-Fr, '' = täglich), Ausfalltage ['MM-TT'], nur an ['MM-TT']].
 // Zeit = Verladeschluss (typ autozug) bzw. Abfahrt (typ faehre). Sonderzeiträume stehen vor regulären (erster Treffer gewinnt).
-const ANREISE_VERSION = '3.0.0';
+const ANREISE_VERSION = '3.1.0';
 let ANREISE_STAND = '2026-12-19';
 let ANREISE_DATEN = {
   ss: { name: "Sylt Shuttle", kurz: "Sylt Shuttle", typ: "autozug", zeit: "verladeschluss", hinweis: "Zeiten = Verladeschluss · Abfahrt ca. 10 Min. später", ticket_url: "https://ticket.syltshuttle.de/svt-webshop/search", fahrplan_url: "https://www.syltshuttle.de/syltshuttle-de/fahrplan", route: {"nach_sylt":"Niebüll → Westerland","von_sylt":"Westerland → Niebüll"}, color: "#ec0016", periods: [
@@ -23,7 +23,7 @@ let ANREISE_DATEN = {
       nach_sylt: [["03:50","04:35","12345"],["04:30","05:20","12345"],["06:20","07:05","12345"],["07:20","08:05"],["08:50","09:35"],["10:20","11:05"],["11:50","12:35"],["12:50","13:35"],["14:20","15:05"],["15:20","16:05"],["16:50","17:35"],["17:50","18:35"],["19:20","20:05","5"]],
       von_sylt: [["06:10","07:00","12345"],["07:40","08:30"],["08:40","09:30"],["10:10","11:00"],["11:40","12:30"],["13:10","14:00"],["14:10","15:00"],["15:40","16:30"],["16:40","17:30"],["18:10","19:00"]] },
   ] },
-  frs: { name: "FRS Syltfähre", kurz: "Fähre", color: "#00838f", typ: "faehre", zeit: "abfahrt", hinweis: "Zeiten = Abfahrt · Check-in bis 20 Min. vorher · Ankunft berechnet (40 Min. Überfahrt)", ticket_url: "https://booking.frs-syltfaehre.de/booking-website-kernel-frt/book", fahrplan_url: "https://www.frs-syltfaehre.de/fahrplan", route: {"nach_sylt":"Havneby/Rømø → List","von_sylt":"List → Havneby/Rømø"}, periods: [
+  frs: { name: "FRS Syltfähre", kurz: "Fähre", ticket_name: "FRS Fähre", color: "#00838f", typ: "faehre", zeit: "abfahrt", hinweis: "Zeiten = Abfahrt · Check-in bis 20 Min. vorher · Ankunft berechnet (40 Min. Überfahrt)", ticket_url: "https://booking.frs-syltfaehre.de/booking-website-kernel-frt/book", fahrplan_url: "https://www.frs-syltfaehre.de/fahrplan", route: {"nach_sylt":"Havneby/Rømø → List","von_sylt":"List → Havneby/Rømø"}, periods: [
     { label: "Weihnachten", from: '2026-12-24', to: '2026-12-31',
       nach_sylt: [["08:30","09:10","",[],["12-26","12-27","12-28","12-29","12-30"]],["10:30","11:10"],["12:30","13:10"],["14:30","15:10","",["12-24"]],["16:30","17:10","",[],["12-26","12-27","12-28","12-29","12-30"]],["18:30","19:10","",[],["12-26","12-27","12-28","12-29","12-30"]]],
       von_sylt: [["09:30","10:10","",[],["12-26","12-27","12-28","12-29","12-30"]],["11:30","12:10"],["13:30","14:10"],["15:25","16:05","",[],["12-31"]],["15:30","16:10","",["12-24","12-31"]],["17:30","18:10","",[],["12-26","12-27","12-28","12-29","12-30"]],["19:30","20:10","",[],["12-26","12-27","12-28","12-29","12-30"]]] },
@@ -178,7 +178,7 @@ class AutoAnreiseSyltCard extends HTMLElement {
     let h = '';
     if (c.zeige_titel || (c.zeige_hinweis && hinweis) || (c.ticketlink && tickets.length)) {
       h += `<div class="head"><div>${c.zeige_titel ? `<div class="title">${anreiseEsc(titel)}</div>` : ''}${c.zeige_hinweis && hinweis ? `<div class="sub">${hinweis}</div>` : ''}</div>`;
-      if (c.ticketlink && tickets.length) h += `<div class="tickets">${tickets.map((p) => `<a class="ticket" href="${anreiseUrl(D[p].ticket_url)}" target="_blank" rel="noopener" title="Tickets ${name(p)}"><ha-icon icon="mdi:ticket-confirmation-outline"></ha-icon><span>${tickets.length > 1 ? kurz(p) : 'Tickets'}</span></a>`).join('')}</div>`;
+      if (c.ticketlink && tickets.length) h += `<div class="tickets">${tickets.map((p) => `<a class="ticket" href="${anreiseUrl(D[p].ticket_url)}" target="_blank" rel="noopener" title="Tickets ${name(p)}"><ha-icon icon="mdi:ticket-confirmation-outline"></ha-icon><span>${tickets.length > 1 ? anreiseEsc(D[p].ticket_name || D[p].kurz || D[p].name) : 'Tickets'}</span></a>`).join('')}</div>`;
       h += '</div>';
     }
     const n = 3;
@@ -222,10 +222,18 @@ class AutoAnreiseSyltCard extends HTMLElement {
       .tag{color:#fff;font-size:11px;font-weight:500;padding:2px 8px;border-radius:10px;white-space:nowrap}
     </style><ha-card>${h}</ha-card>`;
     const list = this.shadowRoot.querySelector('.list'), z = Number(c.zeilen) || 0;
-    if (list && z > 0 && list.children.length > z) requestAnimationFrame(() => {
-      const rh = list.children[0].offsetHeight || 33; list.style.maxHeight = (z * rh) + 'px'; list.style.overflowY = 'auto';
-      const nx = list.querySelector('.row.next'); this._prog = true; list.scrollTop = keep !== null ? keep : nx ? Math.max(0, nx.offsetTop - rh) : 0;
-      setTimeout(() => { this._prog = false; }, 150); list.addEventListener('scroll', () => { if (!this._prog) this._man = true; }); });
+    if (list && z > 0 && list.children.length > z) {
+      // Zeilenhöhe und Position erst messen, wenn die Liste sichtbar ist (Ansicht im Hintergrund, Karte noch nicht eingehängt)
+      const fokus = () => {
+        const rh = list.children[0].offsetHeight; if (!rh) return false;
+        list.style.maxHeight = (z * rh) + 'px'; list.style.overflowY = 'auto';
+        const nx = list.querySelector('.row.next'); this._prog = true; list.scrollTop = keep !== null ? keep : nx ? Math.max(0, nx.offsetTop - rh) : 0;
+        setTimeout(() => { this._prog = false; }, 150); return true; };
+      list.style.maxHeight = (z * 33) + 'px'; list.style.overflowY = 'auto';
+      list.addEventListener('scroll', () => { if (!this._prog) this._man = true; });
+      requestAnimationFrame(() => { if (fokus() || typeof ResizeObserver === 'undefined') return;
+        const ro = new ResizeObserver(() => { if (fokus()) ro.disconnect(); }); ro.observe(list); });
+    }
   }
 }
 // Alter Name sylt-autozug-card bleibt nutzbar (eigene Unterklasse, weil ein Konstruktor nur einmal registriert werden darf).

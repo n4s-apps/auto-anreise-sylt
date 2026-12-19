@@ -7,6 +7,8 @@ Home-Assistant-Integration mit Lovelace-Karte für die **Anreise mit dem Auto na
 
 Die Integration stellt Sensoren, einen Kalender und eine Aktion für Automationen bereit und bringt die Karte gleich mit.
 
+<p><img src="https://raw.githubusercontent.com/n4s-apps/auto-anreise-sylt/main/images/karte.png" alt="Karte mit Tagesfahrplan" width="420"> <img src="https://raw.githubusercontent.com/n4s-apps/auto-anreise-sylt/main/images/kompakt.png" alt="Kompakte Karte" width="420"></p>
+
 Die Fahrplandaten liegen in [`fahrplan.json`](fahrplan.json). Integration und Karte laden sie live (Standard: alle 6 Stunden), sodass neue Fahrpläne ohne Update erscheinen. Ist GitHub nicht erreichbar, gelten die mitgelieferten Daten.
 
 > Inoffiziell, ohne Gewähr.
@@ -77,7 +79,7 @@ actions:
 
 ## Karte
 
-`custom:auto-anreise-sylt-card` zeigt die nächsten 3 Verbindungen mit Restzeit, die gültigen Fahrpläne und auf Wunsch den Tagesfahrplan (scrollbar) mit Ticket-Links je Anbieter. Für das Reisedatum einen Datums-Helfer anlegen, z. B. `input_datetime.reisedatum` (nur Datum); ohne Helfer zeigt die Karte immer heute.
+`custom:auto-anreise-sylt-card` zeigt die nächsten 3 Verbindungen mit Restzeit, die gültigen Fahrpläne und auf Wunsch den Tagesfahrplan (scrollbar) mit Ticket-Links je Anbieter. Ist heute gewählt, sind abgefahrene Verbindungen ausgegraut und die Liste steht auf der nächsten Abfahrt. Für ein anderes Reisedatum einen Datums-Helfer anlegen (siehe unten); ohne Helfer zeigt die Karte immer heute.
 
 ### Beispiele
 
@@ -102,6 +104,39 @@ type: custom:auto-anreise-sylt-card
 richtung: nach_sylt
 anbieter: [frs]
 ```
+
+### Reisedatum und Links
+
+Helfer anlegen: *Einstellungen → Geräte & Dienste → Helfer → Helfer erstellen → Datum und/oder Uhrzeit*, Name „Reisedatum“, Typ **Datum**. Daraus wird `input_datetime.reisedatum`, den die Karte ohne weitere Einstellung nutzt.
+
+<img src="https://raw.githubusercontent.com/n4s-apps/auto-anreise-sylt/main/images/reisedatum.png" alt="Reisedatum mit Links" width="420">
+
+```yaml
+type: vertical-stack
+cards:
+  - type: heading
+    heading: Reisedatum
+    icon: mdi:calendar-arrow-right
+  - type: tile
+    entity: input_datetime.reisedatum
+    name: Reisedatum
+    features:
+      - type: date-set
+    features_position: inline
+  - type: markdown
+    text_only: true
+    content: >-
+      Liegt das Datum in der Vergangenheit, zeigen die Karten heute. Fahrpläne:
+      [Sylt Shuttle](https://www.syltshuttle.de/syltshuttle-de/fahrplan) ·
+      [Autozug Sylt](https://www.autozug-sylt.de/de/fahrplan/) ·
+      [FRS Syltfähre](https://www.frs-syltfaehre.de/fahrplan) · Tickets:
+      [Sylt Shuttle](https://ticket.syltshuttle.de/svt-webshop/search) ·
+      [Autozug Sylt](https://buchung.autozug-sylt.de/) ·
+      [FRS](https://booking.frs-syltfaehre.de/booking-website-kernel-frt/book) ·
+      Datenstand {{ as_timestamp(states('sensor.auto_anreise_sylt_datenstand'), 0) | timestamp_custom('%d.%m.%Y') }}
+```
+
+Der Datenstand kommt aus dem Diagnose-Sensor der Integration. Liegt das Gerät in einem Bereich, trägt die Entität dessen Namen vorne (z. B. `sensor.system_auto_anreise_sylt_datenstand`); dann die ID im Markdown anpassen.
 
 Der frühere Kartenname `custom:sylt-autozug-card` und die Richtungen `nw`/`wn` funktionieren weiter: `nw` = `nach_sylt`, `wn` = `von_sylt`.
 
@@ -130,7 +165,7 @@ Der frühere Kartenname `custom:sylt-autozug-card` und die Richtungen `nw`/`wn` 
     "frs": { "name": "FRS Syltfähre", "kurz": "Fähre", "color": "#00838f",
       "typ": "faehre", "zeit": "abfahrt",
       "hinweis": "Zeiten = Abfahrt · …",
-      "ticket_url": "https://…", "fahrplan_url": "https://…",
+      "ticket_url": "https://…", "ticket_name": "FRS Fähre", "fahrplan_url": "https://…",
       "route": { "nach_sylt": "Havneby/Rømø → List", "von_sylt": "List → Havneby/Rømø" },
       "periods": [
         { "label": "Winter", "from": "2027-01-04", "to": "2027-03-19",

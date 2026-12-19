@@ -170,6 +170,7 @@
     "frs": {
       "name": "FRS Syltfähre",
       "kurz": "Fähre",
+      "ticket_name": "FRS Fähre",
       "color": "#00838f",
       "typ": "faehre",
       "zeit": "abfahrt",

@@ -1,5 +1,11 @@
 # Änderungen
 
+## 3.1.0
+
+- Tagesliste: Liste springt auch dann zur nächsten Abfahrt, wenn die Karte beim Laden noch nicht sichtbar war (z. B. Ansicht im Hintergrund)
+- Ticket-Button der Fähre heißt „FRS Fähre“ (neues Feld `ticket_name` im Datenformat)
+- README mit Screenshots und Beispielen für Reisedatum und Link-Markdown
+
 ## 3.0.0
 
 Aus der Karte wird eine Integration mit Karte.
