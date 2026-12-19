@@ -4,7 +4,7 @@
 // falls GitHub nicht erreichbar ist. Gepflegt von der monatlichen Claude-Aufgabe "Sylt-Autozug Fahrpläne prüfen".
 // Fahrt: [Zeit, Ankunft, Wochentage ('12345' = Mo-Fr, '' = täglich), Ausfalltage ['MM-TT'], nur an ['MM-TT']].
 // Zeit = Verladeschluss (typ autozug) bzw. Abfahrt (typ faehre). Sonderzeiträume stehen vor regulären (erster Treffer gewinnt).
-const ANREISE_VERSION = '3.2.1';
+const ANREISE_VERSION = '3.3.0';
 let ANREISE_STAND = '2026-12-19';
 let ANREISE_DATEN = {
   ss: { name: "Sylt Shuttle", kurz: "Sylt Shuttle", typ: "autozug", zeit: "verladeschluss", hinweis: "Zeiten = Verladeschluss · Abfahrt ca. 10 Min. später", ticket_url: "https://ticket.syltshuttle.de/svt-webshop/search", fahrplan_url: "https://www.syltshuttle.de/syltshuttle-de/fahrplan", route: {"nach_sylt":"Niebüll → Westerland","von_sylt":"Westerland → Niebüll"}, color: "#ec0016", periods: [
@@ -106,7 +106,7 @@ const anreiseUrl = (u) => (/^https:\/\//.test(u || '') ? anreiseEsc(u) : '');
 
 // Standardwerte der Optionen (Karte und Editor)
 const ANREISE_STANDARD = { zeige_titel: true, zeige_hinweis: true, zeige_naechste: true, zeige_fahrplaene: true, deckkraft: 70, tagesliste: true, zeilen: 12,
-  datum_entity: 'input_datetime.reisedatum', ticketlink: true };
+  datum_entity: 'input_datetime.reisedatum', ticketlink: true, heute_button: true };
 const ANREISE_SCHEMA = [
   { name: 'richtung', required: true, selector: { select: { mode: 'dropdown', options: [
     { value: 'nach_sylt', label: 'Nach Sylt' }, { value: 'von_sylt', label: 'Von Sylt' }] } } },
@@ -116,6 +116,7 @@ const ANREISE_SCHEMA = [
   { name: 'titel', selector: { text: {} } },
   { name: 'zeige_hinweis', selector: { boolean: {} } },
   { name: 'ticketlink', selector: { boolean: {} } },
+  { name: 'heute_button', selector: { boolean: {} } },
 
   { name: 'zeige_naechste', selector: { boolean: {} } },
   { name: 'zeige_fahrplaene', selector: { boolean: {} } },
@@ -127,9 +128,9 @@ const ANREISE_SCHEMA = [
 const ANREISE_LABEL = { richtung: 'Richtung', anbieter: 'Anbieter (leer = alle)', zeige_titel: 'Titel anzeigen', titel: 'Eigener Titel (optional)',
   zeige_hinweis: 'Hinweis zu den Zeiten anzeigen (Verladeschluss bzw. Abfahrt)', zeige_naechste: 'Nächste 3 Verbindungen anzeigen',
   zeige_fahrplaene: 'Gültige Fahrpläne anzeigen (z. B. Winter 13.12.–12.03.27)', deckkraft: 'Deckkraft der Farben', tagesliste: 'Fahrplan des Tages anzeigen',
-  zeilen: 'Sichtbare Zeilen der Tagesliste', datum_entity: 'Datums-Helfer für das Reisedatum', ticketlink: 'Ticket-Links der Anbieter anzeigen' };
+  zeilen: 'Sichtbare Zeilen der Tagesliste', datum_entity: 'Datums-Helfer für das Reisedatum', ticketlink: 'Ticket-Links der Anbieter anzeigen', heute_button: 'Button „Heute“ anzeigen' };
 const ANREISE_HILFE = { deckkraft: 'Standard 70 %', zeilen: 'Standard 12; 0 = alle, der Rest scrollt', titel: 'Leer = Strecke bzw. „Nach Sylt“/„Von Sylt“',
-  datum_entity: 'Standard input_datetime.reisedatum; ohne Helfer gilt heute' };
+  datum_entity: 'Leer = kein Helfer, die Karte zeigt immer heute', heute_button: 'Setzt das Reisedatum auf heute (nur mit Datums-Helfer und Tagesfahrplan)' };
 
 // Editor: zeigt fehlende Optionen mit ihrem Standardwert und speichert nur Abweichungen davon.
 class AutoAnreiseSyltCardEditor extends HTMLElement {
@@ -145,6 +146,7 @@ class AutoAnreiseSyltCardEditor extends HTMLElement {
         e.stopPropagation(); const v = e.detail.value, out = { ...this._cfg };
         for (const s of ANREISE_SCHEMA) { const k = s.name, x = v[k];
           const leer = x === undefined || x === null || x === '' || (Array.isArray(x) && !x.length);
+          if (k === 'datum_entity' && leer) { out[k] = ''; continue; }
           if (leer || (k in ANREISE_STANDARD && x === ANREISE_STANDARD[k] && !(k in this._cfg && this._cfg[k] === x))) delete out[k]; else out[k] = x; }
         this._cfg = out;
         this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: out }, bubbles: true, composed: true }));
@@ -208,11 +210,12 @@ class AutoAnreiseSyltCard extends HTMLElement {
     const TYP = { autozug: 'Autozug', faehre: 'Fähre' };
     const hinweis = typen.map(([t, h]) => (typen.length > 1 ? `<b>${TYP[t] || anreiseEsc(t)}:</b> ` : '') + anreiseEsc(h)).join('<br>');
     const tickets = provs.filter((p) => anreiseUrl(D[p].ticket_url));
+    const heute = c.heute_button && c.tagesliste && !!st;
 
     let h = '';
-    if (c.zeige_titel || (c.zeige_hinweis && hinweis) || (c.ticketlink && tickets.length)) {
+    if (c.zeige_titel || (c.zeige_hinweis && hinweis) || (c.ticketlink && tickets.length) || heute) {
       h += `<div class="head"><div>${c.zeige_titel ? `<div class="title">${anreiseEsc(titel)}</div>` : ''}${c.zeige_hinweis && hinweis ? `<div class="sub">${hinweis}</div>` : ''}</div>`;
-      if (c.ticketlink && tickets.length) h += `<div class="tickets">${tickets.map((p) => `<a class="ticket" href="${anreiseUrl(D[p].ticket_url)}" target="_blank" rel="noopener" title="Tickets ${name(p)}"><ha-icon icon="mdi:ticket-confirmation-outline"></ha-icon><span>${tickets.length > 1 ? anreiseEsc(D[p].ticket_name || D[p].kurz || D[p].name) : 'Tickets'}</span></a>`).join('')}</div>`;
+      if ((c.ticketlink && tickets.length) || heute) h += `<div class="tickets">${heute ? `<button class="ticket heute${ds === td ? ' aktiv' : ''}" title="Reisedatum auf heute setzen"><ha-icon icon="mdi:calendar-today"></ha-icon><span>Heute</span></button>` : ''}${c.ticketlink ? tickets.map((p) => `<a class="ticket" href="${anreiseUrl(D[p].ticket_url)}" target="_blank" rel="noopener" title="Tickets ${name(p)}"><ha-icon icon="mdi:ticket-confirmation-outline"></ha-icon><span>${tickets.length > 1 ? anreiseEsc(D[p].ticket_name || D[p].kurz || D[p].name) : 'Tickets'}</span></a>`).join('') : ''}</div>`;
       h += '</div>';
     }
     const n = 3;
@@ -227,6 +230,8 @@ class AutoAnreiseSyltCard extends HTMLElement {
       const r = trains(ds), first = ds === td ? r.out.findIndex((x) => x.t > hm) : -1, WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
       h += `<div class="day"><b>${WD[parse(ds).getDay()]}, ${de(ds)}${ds.slice(0, 4)}</b>${ds === td ? ' (heute)' : ''} · ${r.out.length} Verbindungen</div>`;
       h += r.miss.map((p) => `<div class="hint">${name(p)}: Für diesen Tag ist noch kein Fahrplan veröffentlicht.</div>`).join('');
+      if (!r.out.length && r.miss.length < provs.length) h += '<div class="hint">An diesem Tag gibt es keine Verbindungen.</div>';
+      else if (ds === td && r.out.length && first < 0) h += `<div class="hint">Heute fährt keine Verbindung mehr.${c.zeige_naechste ? ' Die nächsten stehen oben.' : ''}</div>`;
       h += `<div class="list">${r.out.map((x, i) => `<div class="row${ds === td && x.t <= hm ? ' past' : ''}${i === first ? ' next' : ''}"><span class="t">${x.t}</span><ha-icon icon="mdi:arrow-right-thin"></ha-icon><span class="t">${x.a}</span><span></span>${tag(x.p)}</div>`).join('')}</div>`;
     }
     if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
@@ -239,6 +244,7 @@ class AutoAnreiseSyltCard extends HTMLElement {
       .tickets{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
       .ticket{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:500;color:var(--primary-color);text-decoration:none;border:1px solid var(--divider-color);border-radius:16px;padding:4px 10px;white-space:nowrap}
       .ticket ha-icon{--mdc-icon-size:18px}
+      button.ticket{background:none;font-family:inherit;cursor:pointer}button.ticket.aktiv{opacity:.5;cursor:default}
       .nx{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin-bottom:12px}
       .tile{color:#fff;border-radius:10px;padding:8px 10px}.tp{font-size:11.5px;opacity:.9}
       .tt{display:flex;align-items:center;flex-wrap:wrap;font-size:19px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
@@ -255,13 +261,15 @@ class AutoAnreiseSyltCard extends HTMLElement {
       .row.past{opacity:.35}.row.next{background:rgba(3,169,244,.14);border-radius:6px}
       .tag{color:#fff;font-size:11px;font-weight:500;padding:2px 8px;border-radius:10px;white-space:nowrap}
     </style><ha-card>${h}</ha-card>`;
+    const hb = this.shadowRoot.querySelector('button.heute');
+    if (hb) hb.addEventListener('click', () => { if (ds !== td && this._hass) this._hass.callService('input_datetime', 'set_datetime', { entity_id: c.datum_entity, date: td }); });
     const list = this.shadowRoot.querySelector('.list'), z = Number(c.zeilen) || 0;
     if (list && z > 0 && list.children.length > z) {
       // Zeilenhöhe und Position erst messen, wenn die Liste sichtbar ist (Ansicht im Hintergrund, Karte noch nicht eingehängt)
       const fokus = () => {
         const rh = list.children[0].offsetHeight; if (!rh) return false;
         list.style.maxHeight = (z * rh) + 'px'; list.style.overflowY = 'auto';
-        const nx = list.querySelector('.row.next'); this._prog = true; list.scrollTop = keep !== null ? keep : nx ? Math.max(0, nx.offsetTop - rh) : 0;
+        const nx = list.querySelector('.row.next'); this._prog = true; list.scrollTop = keep !== null ? keep : nx ? Math.max(0, nx.offsetTop - rh) : list.querySelector('.row.past') && !list.querySelector('.row:not(.past)') ? list.scrollHeight : 0;
         setTimeout(() => { this._prog = false; }, 150); return true; };
       list.style.maxHeight = (z * 33) + 'px'; list.style.overflowY = 'auto';
       list.addEventListener('scroll', () => { if (!this._prog) this._man = true; });

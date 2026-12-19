@@ -1,5 +1,11 @@
 # Änderungen
 
+## 3.3.0
+
+- Button „Heute“ neben den Ticket-Links setzt das Reisedatum auf heute (Option `heute_button`)
+- Datums-Helfer im Editor leeren heißt jetzt „kein Helfer“: Die Karte zeigt dann immer heute (vorher galt wieder der Standard-Helfer)
+- Tagesfahrplan: Hinweis, wenn heute keine Verbindung mehr fährt (Liste steht dann am Ende) oder es an dem Tag gar keine gibt
+
 ## 3.2.1
 
 - Optionen im Editor in der Reihenfolge der Anzeige; Datums-Helfer und Deckkraft am Ende
