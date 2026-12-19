@@ -99,6 +99,7 @@
       "typ": "autozug",
       "zeit": "verladeschluss",
       "hinweis": "Zeiten = Verladeschluss · Abfahrt ca. 10 Min. später",
+      "ticket_url": "https://buchung.autozug-sylt.de/",
       "fahrplan_url": "https://www.autozug-sylt.de/de/fahrplan/",
       "route": {"nach_sylt":"Niebüll → Westerland","von_sylt":"Westerland → Niebüll"},
       "color": "#2f4f8f",

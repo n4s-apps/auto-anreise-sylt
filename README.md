@@ -68,7 +68,7 @@ Der frühere Kartenname `custom:sylt-autozug-card` und die Richtungen `nw`/`wn` 
 | `tagesliste` | `true` | Tagesfahrplan anzeigen |
 | `zeilen` | `12` | sichtbare Zeilen der Tagesliste, der Rest scrollt; `0` = alle |
 | `datum_entity` | `input_datetime.reisedatum` | Datums-Helfer für das Reisedatum; ein Datum in der Vergangenheit gilt als heute |
-| `ticketlink` | `true` | Ticket-Buttons der Anbieter (Sylt Shuttle, FRS) |
+| `ticketlink` | `true` | Ticket-Buttons der Anbieter (Sylt Shuttle, Autozug Sylt, FRS) |
 | `daten_url` | `fahrplan.json` dieses Repos | eigene Datenquelle; leer (`''`) = nur eingebaute Daten |
 
 ## Datenformat (Version 2)
