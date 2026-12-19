@@ -1,5 +1,9 @@
 # Änderungen
 
+## 3.3.1
+
+- Editor: Ticket-Links und Heute-Button direkt unter dem eigenen Titel
+
 ## 3.3.0
 
 - Button „Heute“ neben den Ticket-Links setzt das Reisedatum auf heute (Option `heute_button`)

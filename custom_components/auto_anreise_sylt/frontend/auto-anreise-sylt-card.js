@@ -4,7 +4,7 @@
 // falls GitHub nicht erreichbar ist. Gepflegt von der monatlichen Claude-Aufgabe "Sylt-Autozug Fahrpläne prüfen".
 // Fahrt: [Zeit, Ankunft, Wochentage ('12345' = Mo-Fr, '' = täglich), Ausfalltage ['MM-TT'], nur an ['MM-TT']].
 // Zeit = Verladeschluss (typ autozug) bzw. Abfahrt (typ faehre). Sonderzeiträume stehen vor regulären (erster Treffer gewinnt).
-const ANREISE_VERSION = '3.3.0';
+const ANREISE_VERSION = '3.3.1';
 let ANREISE_STAND = '2026-12-19';
 let ANREISE_DATEN = {
   ss: { name: "Sylt Shuttle", kurz: "Sylt Shuttle", typ: "autozug", zeit: "verladeschluss", hinweis: "Zeiten = Verladeschluss · Abfahrt ca. 10 Min. später", ticket_url: "https://ticket.syltshuttle.de/svt-webshop/search", fahrplan_url: "https://www.syltshuttle.de/syltshuttle-de/fahrplan", route: {"nach_sylt":"Niebüll → Westerland","von_sylt":"Westerland → Niebüll"}, color: "#ec0016", periods: [
@@ -114,16 +114,17 @@ const ANREISE_SCHEMA = [
     { value: 'ss', label: 'Sylt Shuttle (Autozug)' }, { value: 'azs', label: 'Autozug Sylt (Autozug)' }, { value: 'frs', label: 'FRS Syltfähre (Fähre)' }] } } },
   { name: 'zeige_titel', selector: { boolean: {} } },
   { name: 'titel', selector: { text: {} } },
-  { name: 'zeige_hinweis', selector: { boolean: {} } },
   { name: 'ticketlink', selector: { boolean: {} } },
   { name: 'heute_button', selector: { boolean: {} } },
 
+  { name: 'zeige_hinweis', selector: { boolean: {} } },
   { name: 'zeige_naechste', selector: { boolean: {} } },
   { name: 'zeige_fahrplaene', selector: { boolean: {} } },
   { name: 'tagesliste', selector: { boolean: {} } },
   { name: 'zeilen', selector: { number: { min: 0, max: 40, step: 1, mode: 'box' } } },
   { name: 'datum_entity', selector: { entity: { domain: 'input_datetime' } } },
   { name: 'deckkraft', selector: { number: { min: 10, max: 100, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
+
 ];
 const ANREISE_LABEL = { richtung: 'Richtung', anbieter: 'Anbieter (leer = alle)', zeige_titel: 'Titel anzeigen', titel: 'Eigener Titel (optional)',
   zeige_hinweis: 'Hinweis zu den Zeiten anzeigen (Verladeschluss bzw. Abfahrt)', zeige_naechste: 'Nächste 3 Verbindungen anzeigen',

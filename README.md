@@ -150,9 +150,9 @@ Der frühere Kartenname `custom:sylt-autozug-card` und die Richtungen `nw`/`wn` 
 | `anbieter` | alle | Liste aus `ss` (Sylt Shuttle), `azs` (Autozug Sylt), `frs` (FRS Syltfähre) |
 | `zeige_titel` | `true` | Titel anzeigen |
 | `titel` | automatisch | eigener Titel; automatisch ist es die Strecke bei nur einer Strecke, sonst „Nach Sylt“ bzw. „Von Sylt“ |
-| `zeige_hinweis` | `true` | Hinweis zu den Zeiten (Verladeschluss bzw. Abfahrt) je Verkehrsmittel |
 | `ticketlink` | `true` | Ticket-Buttons der Anbieter (Sylt Shuttle, Autozug Sylt, FRS) |
 | `heute_button` | `true` | Button „Heute“ neben den Ticket-Links, setzt das Reisedatum auf heute (nur mit Datums-Helfer und Tagesfahrplan) |
+| `zeige_hinweis` | `true` | Hinweis zu den Zeiten (Verladeschluss bzw. Abfahrt) je Verkehrsmittel |
 | `zeige_naechste` | `true` | Kacheln mit den nächsten 3 Verbindungen |
 | `zeige_fahrplaene` | `true` | gültige Fahrpläne je Anbieter (z. B. „Winter 13.12.–12.03.27“) |
 | `tagesliste` | `true` | Tagesfahrplan anzeigen |
