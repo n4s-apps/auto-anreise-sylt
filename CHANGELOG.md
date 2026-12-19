@@ -4,6 +4,7 @@
 
 - Tagesliste: Liste springt auch dann zur nächsten Abfahrt, wenn die Karte beim Laden noch nicht sichtbar war (z. B. Ansicht im Hintergrund)
 - Ticket-Button der Fähre heißt „FRS Fähre“ (neues Feld `ticket_name` im Datenformat)
+- Eigenes Icon für Home Assistant (ab 2026.3) und den Marketplace
 - README mit Screenshots und Beispielen für Reisedatum und Link-Markdown
 
 ## 3.0.0

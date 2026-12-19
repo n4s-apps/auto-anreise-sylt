@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/n4s-apps/auto-anreise-sylt/main/custom_components/auto_anreise_sylt/brand/icon.png" alt="" width="96" align="right">
+
 # Auto-Anreise Sylt
 
 Home-Assistant-Integration mit Lovelace-Karte für die **Anreise mit dem Auto nach Sylt**:
