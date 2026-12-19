@@ -4,7 +4,7 @@
 // falls GitHub nicht erreichbar ist. Gepflegt von der monatlichen Claude-Aufgabe "Sylt-Autozug Fahrpläne prüfen".
 // Fahrt: [Zeit, Ankunft, Wochentage ('12345' = Mo-Fr, '' = täglich), Ausfalltage ['MM-TT'], nur an ['MM-TT']].
 // Zeit = Verladeschluss (typ autozug) bzw. Abfahrt (typ faehre). Sonderzeiträume stehen vor regulären (erster Treffer gewinnt).
-const ANREISE_VERSION = '3.1.0';
+const ANREISE_VERSION = '3.2.0';
 let ANREISE_STAND = '2026-12-19';
 let ANREISE_DATEN = {
   ss: { name: "Sylt Shuttle", kurz: "Sylt Shuttle", typ: "autozug", zeit: "verladeschluss", hinweis: "Zeiten = Verladeschluss · Abfahrt ca. 10 Min. später", ticket_url: "https://ticket.syltshuttle.de/svt-webshop/search", fahrplan_url: "https://www.syltshuttle.de/syltshuttle-de/fahrplan", route: {"nach_sylt":"Niebüll → Westerland","von_sylt":"Westerland → Niebüll"}, color: "#ec0016", periods: [
@@ -103,31 +103,64 @@ function anreiseLaden(url) {
 const anreiseEsc = (s) => String(s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 const anreiseUrl = (u) => (/^https:\/\//.test(u || '') ? anreiseEsc(u) : '');
 
+
+// Standardwerte der Optionen (Karte und Editor)
+const ANREISE_STANDARD = { zeige_titel: true, zeige_hinweis: true, zeige_naechste: true, zeige_fahrplaene: true, deckkraft: 70, tagesliste: true, zeilen: 12,
+  datum_entity: 'input_datetime.reisedatum', ticketlink: true };
+const ANREISE_SCHEMA = [
+  { name: 'richtung', required: true, selector: { select: { mode: 'dropdown', options: [
+    { value: 'nach_sylt', label: 'Nach Sylt' }, { value: 'von_sylt', label: 'Von Sylt' }] } } },
+  { name: 'anbieter', selector: { select: { multiple: true, options: [
+    { value: 'ss', label: 'Sylt Shuttle (Autozug)' }, { value: 'azs', label: 'Autozug Sylt (Autozug)' }, { value: 'frs', label: 'FRS Syltfähre (Fähre)' }] } } },
+  { name: 'zeige_titel', selector: { boolean: {} } },
+  { name: 'titel', selector: { text: {} } },
+  { name: 'zeige_hinweis', selector: { boolean: {} } },
+  { name: 'zeige_naechste', selector: { boolean: {} } },
+  { name: 'zeige_fahrplaene', selector: { boolean: {} } },
+  { name: 'deckkraft', selector: { number: { min: 10, max: 100, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
+  { name: 'tagesliste', selector: { boolean: {} } },
+  { name: 'zeilen', selector: { number: { min: 0, max: 40, step: 1, mode: 'box' } } },
+  { name: 'datum_entity', selector: { entity: { domain: 'input_datetime' } } },
+  { name: 'ticketlink', selector: { boolean: {} } },
+];
+const ANREISE_LABEL = { richtung: 'Richtung', anbieter: 'Anbieter (leer = alle)', zeige_titel: 'Titel anzeigen', titel: 'Eigener Titel (optional)',
+  zeige_hinweis: 'Hinweis zu den Zeiten anzeigen (Verladeschluss bzw. Abfahrt)', zeige_naechste: 'Nächste 3 Verbindungen anzeigen',
+  zeige_fahrplaene: 'Gültige Fahrpläne anzeigen (z. B. Winter 13.12.–12.03.27)', deckkraft: 'Deckkraft der Farben', tagesliste: 'Fahrplan des Tages anzeigen',
+  zeilen: 'Sichtbare Zeilen der Tagesliste', datum_entity: 'Datums-Helfer für das Reisedatum', ticketlink: 'Ticket-Links der Anbieter anzeigen' };
+const ANREISE_HILFE = { deckkraft: 'Standard 70 %', zeilen: 'Standard 12; 0 = alle, der Rest scrollt', titel: 'Leer = Strecke bzw. „Nach Sylt“/„Von Sylt“',
+  datum_entity: 'Standard input_datetime.reisedatum; ohne Helfer gilt heute' };
+
+// Editor: zeigt fehlende Optionen mit ihrem Standardwert und speichert nur Abweichungen davon.
+class AutoAnreiseSyltCardEditor extends HTMLElement {
+  setConfig(c) { this._cfg = { ...c }; this._render(); }
+  set hass(h) { this._hass = h; if (this._form) this._form.hass = h; }
+  _render() {
+    if (!this._form) {
+      this._form = document.createElement('ha-form');
+      this._form.schema = ANREISE_SCHEMA;
+      this._form.computeLabel = (s) => ANREISE_LABEL[s.name] || s.name;
+      this._form.computeHelper = (s) => ANREISE_HILFE[s.name] || '';
+      this._form.addEventListener('value-changed', (e) => {
+        e.stopPropagation(); const v = e.detail.value, out = { ...this._cfg };
+        for (const s of ANREISE_SCHEMA) { const k = s.name, x = v[k];
+          const leer = x === undefined || x === null || x === '' || (Array.isArray(x) && !x.length);
+          if (leer || (k in ANREISE_STANDARD && x === ANREISE_STANDARD[k] && !(k in this._cfg && this._cfg[k] === x))) delete out[k]; else out[k] = x; }
+        this._cfg = out;
+        this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: out }, bubbles: true, composed: true }));
+      });
+      this.appendChild(this._form);
+    }
+    if (this._hass) this._form.hass = this._hass;
+    this._form.data = { ...ANREISE_STANDARD, ...this._cfg };
+  }
+}
+
 class AutoAnreiseSyltCard extends HTMLElement {
   static getStubConfig() { return { richtung: 'nach_sylt', tagesliste: false }; }
-  static getConfigForm() {
-    return { schema: [
-      { name: 'richtung', required: true, selector: { select: { mode: 'dropdown', options: [
-        { value: 'nach_sylt', label: 'Nach Sylt' }, { value: 'von_sylt', label: 'Von Sylt' }] } } },
-      { name: 'anbieter', selector: { select: { multiple: true, options: [
-        { value: 'ss', label: 'Sylt Shuttle (Autozug)' }, { value: 'azs', label: 'Autozug Sylt (Autozug)' }, { value: 'frs', label: 'FRS Syltfähre (Fähre)' }] } } },
-      { name: 'zeige_titel', selector: { boolean: {} } },
-      { name: 'titel', selector: { text: {} } },
-      { name: 'zeige_hinweis', selector: { boolean: {} } },
-      { name: 'zeige_fahrplaene', selector: { boolean: {} } },
-      { name: 'deckkraft', selector: { number: { min: 10, max: 100, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
-      { name: 'tagesliste', selector: { boolean: {} } },
-      { name: 'zeilen', selector: { number: { min: 0, max: 40, step: 1, mode: 'box' } } },
-      { name: 'datum_entity', selector: { entity: { domain: 'input_datetime' } } },
-      { name: 'ticketlink', selector: { boolean: {} } },
-    ], computeLabel: (s) => ({ richtung: 'Richtung', anbieter: 'Anbieter (leer = alle)', zeige_titel: 'Titel anzeigen', titel: 'Eigener Titel (optional)',
-      zeige_hinweis: 'Hinweis zu den Zeiten anzeigen (Verladeschluss bzw. Abfahrt)', zeige_fahrplaene: 'Gültige Fahrpläne anzeigen (z. B. Winter 13.12.–12.03.27)',
-      deckkraft: 'Deckkraft der Farben', tagesliste: 'Fahrplan des Tages anzeigen', zeilen: 'Sichtbare Zeilen der Tagesliste (0 = alle, Rest scrollt)',
-      datum_entity: 'Datums-Helfer für die Tagesliste', ticketlink: 'Ticket-Links der Anbieter anzeigen' }[s.name]) };
-  }
+  static getConfigElement() { return document.createElement('auto-anreise-sylt-card-editor'); }
   setConfig(c) {
     if (!c || !ANREISE_RICHTUNG[c.richtung || 'nach_sylt']) throw new Error('richtung muss nach_sylt oder von_sylt sein');
-    this._c = { zeige_titel: true, zeige_hinweis: true, zeige_fahrplaene: true, deckkraft: 70, tagesliste: true, zeilen: 12, datum_entity: 'input_datetime.reisedatum', ticketlink: true, ...c };
+    this._c = { ...ANREISE_STANDARD, ...c };
     this._dir = ANREISE_RICHTUNG[c.richtung || 'nach_sylt'];
     this._key = null; this._laden(); this._render();
   }
@@ -182,7 +215,7 @@ class AutoAnreiseSyltCard extends HTMLElement {
       h += '</div>';
     }
     const n = 3;
-    {
+    if (c.zeige_naechste) {
       let nx = []; for (let i = 0; i < 4 && nx.length < n; i++) { const d = plus(td, i);
         nx = nx.concat(trains(d).out.filter((x) => i > 0 || x.t > hm).map((x) => ({ d, ...x }))); }
       nx = nx.slice(0, n);
@@ -239,6 +272,7 @@ class AutoAnreiseSyltCard extends HTMLElement {
 // Alter Name sylt-autozug-card bleibt nutzbar (eigene Unterklasse, weil ein Konstruktor nur einmal registriert werden darf).
 class SyltAutozugCardAlias extends AutoAnreiseSyltCard {}
 if (!customElements.get('auto-anreise-sylt-card')) customElements.define('auto-anreise-sylt-card', AutoAnreiseSyltCard);
+if (!customElements.get('auto-anreise-sylt-card-editor')) customElements.define('auto-anreise-sylt-card-editor', AutoAnreiseSyltCardEditor);
 if (!customElements.get('sylt-autozug-card')) customElements.define('sylt-autozug-card', SyltAutozugCardAlias);
 window.customCards = window.customCards || [];
 if (!window.customCards.some((x) => x.type === 'auto-anreise-sylt-card')) window.customCards.push({ type: 'auto-anreise-sylt-card', name: 'Auto-Anreise Sylt', preview: true,

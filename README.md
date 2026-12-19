@@ -151,6 +151,7 @@ Der frühere Kartenname `custom:sylt-autozug-card` und die Richtungen `nw`/`wn` 
 | `zeige_titel` | `true` | Titel anzeigen |
 | `titel` | automatisch | eigener Titel; automatisch ist es die Strecke bei nur einer Strecke, sonst „Nach Sylt“ bzw. „Von Sylt“ |
 | `zeige_hinweis` | `true` | Hinweis zu den Zeiten (Verladeschluss bzw. Abfahrt) je Verkehrsmittel |
+| `zeige_naechste` | `true` | Kacheln mit den nächsten 3 Verbindungen |
 | `zeige_fahrplaene` | `true` | gültige Fahrpläne je Anbieter (z. B. „Winter 13.12.–12.03.27“) |
 | `deckkraft` | `70` | Deckkraft der Anbieterfarben in %, 10–100 |
 | `tagesliste` | `true` | Tagesfahrplan anzeigen |

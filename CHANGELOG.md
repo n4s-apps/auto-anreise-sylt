@@ -1,5 +1,11 @@
 # Änderungen
 
+## 3.2.0
+
+- Karten-Editor zeigt nicht gesetzte Optionen mit ihrem Standardwert (vorher erschienen sie als „aus“, bis man umschaltete) und speichert nur Abweichungen
+- Neue Option `zeige_naechste`: Kacheln mit den nächsten 3 Verbindungen ein- oder ausblenden
+- Hilfetexte im Editor, u. a. „Standard 12“ bei den sichtbaren Zeilen und „Standard 70 %“ bei der Deckkraft
+
 ## 3.1.0
 
 - Tagesliste: Liste springt auch dann zur nächsten Abfahrt, wenn die Karte beim Laden noch nicht sichtbar war (z. B. Ansicht im Hintergrund)
