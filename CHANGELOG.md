@@ -1,5 +1,9 @@
 # Änderungen
 
+## 3.2.1
+
+- Optionen im Editor in der Reihenfolge der Anzeige; Datums-Helfer und Deckkraft am Ende
+
 ## 3.2.0
 
 - Karten-Editor zeigt nicht gesetzte Optionen mit ihrem Standardwert (vorher erschienen sie als „aus“, bis man umschaltete) und speichert nur Abweichungen

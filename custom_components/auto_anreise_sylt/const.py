@@ -4,7 +4,7 @@ from __future__ import annotations
 from datetime import timedelta
 
 DOMAIN = "auto_anreise_sylt"
-VERSION = "3.2.0"
+VERSION = "3.2.1"
 NAME = "Auto-Anreise Sylt"
 DATEN_URL = "https://raw.githubusercontent.com/n4s-apps/auto-anreise-sylt/main/fahrplan.json"
 ZEITZONE = "Europe/Berlin"
